@@ -214,6 +214,54 @@ textarea{min-height:100px}
 /* Install button */
 #install-btn{display:none}
 #install-btn.visible{display:flex}
+
+/* Base converter result cards */
+.base-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;cursor:pointer;transition:border-color 0.15s,background 0.15s;position:relative;overflow:hidden}
+.base-card:hover{border-color:var(--accent);background:var(--surface2)}
+.base-card.highlight{border-color:var(--accent);background:var(--accent-bg)}
+.base-card-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:var(--text3);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.base-card-value{font-family:var(--mono);font-size:14px;color:var(--text);word-break:break-all;line-height:1.5;max-height:72px;overflow:hidden}
+.base-card-value.overflow{font-size:11px}
+.base-card-copy{position:absolute;top:10px;right:10px;opacity:0;transition:opacity 0.15s;background:var(--surface3);border:1px solid var(--border2);border-radius:6px;padding:3px 7px;font-size:11px;color:var(--text2)}
+.base-card:hover .base-card-copy{opacity:1}
+.base-card-badge{font-size:10px;padding:2px 6px;border-radius:10px;background:var(--surface3);color:var(--text3);font-family:var(--mono)}
+
+/* Bit groups */
+.bit-group{display:inline-flex;gap:1px;margin-right:6px}
+.bit{display:inline-block;width:18px;height:24px;line-height:24px;text-align:center;border-radius:4px;font-size:12px;font-weight:500}
+.bit-1{background:var(--accent-bg);color:var(--accent2);border:1px solid rgba(124,111,224,0.25)}
+.bit-0{background:var(--surface2);color:var(--text3);border:1px solid var(--border)}
+.bit-labels{display:flex;gap:1px;margin-bottom:3px}
+.bit-label{width:18px;text-align:center;font-size:9px;color:var(--text3)}
+
+/* Stat mini card */
+.stat-mini{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px}
+.stat-mini-label{font-size:11px;color:var(--text3);margin-bottom:3px}
+.stat-mini-value{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text)}
+
+/* History row */
+.hist-row{display:flex;align-items:center;gap:10px;padding:7px 10px;background:var(--surface2);border-radius:8px;font-size:12px;cursor:pointer;transition:background 0.1s}
+.hist-row:hover{background:var(--surface3)}
+.hist-val{font-family:var(--mono);color:var(--accent2)}
+.hist-arrow{color:var(--text3)}
+
+select:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+/* Binary sub-mode toggle */
+.bin-submode{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);transition:all 0.15s}
+.bin-submode:hover{color:var(--text)}
+.bin-submode.active{background:var(--accent);color:#fff}
+
+/* Binary output highlight colors */
+.bin-one{color:var(--accent2)}
+.bin-zero{color:var(--text3)}
+.bin-sp{color:var(--border2)}
+
+/* Grid layout for binary panels */
+#bin-encode-panel,#bin-decode-panel{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:620px){
+  #bin-encode-panel,#bin-decode-panel{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -242,6 +290,14 @@ textarea{min-height:100px}
   <button class="tab" data-tab="decode">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16l-4-4h3V4h2v8h3l-4 4zm-6 2h12v2H6v-2z"/></svg>
     Decode
+  </button>
+  <button class="tab" data-tab="bases">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="19" cy="17" r="3"/></svg>
+    Bases
+  </button>
+  <button class="tab" data-tab="binary">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v4M6 12v4M10 6h2v2h-2zM10 14h2v2h-2zM14 4v8M18 4v4M18 10v4M14 14v4"/></svg>
+    Binary
   </button>
   <button class="tab" data-tab="about">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -413,6 +469,298 @@ textarea{min-height:100px}
         </div>
       </div>
     </div>
+
+  </div>
+</div>
+
+<!-- BASES TAB -->
+<div class="tab-content" id="tab-bases">
+  <div style="max-width:780px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:1rem">
+
+    <!-- Input row -->
+    <div class="section">
+      <div class="section-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h6"/></svg>
+        Number Base Converter
+      </div>
+      <div style="padding:14px">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-bottom:14px">
+          <div>
+            <label for="base-input">Enter a number</label>
+            <input type="text" id="base-input" placeholder="e.g. 255 or FF or 11111111 or 0.1" oninput="convertBases()" style="font-family:var(--mono);font-size:15px">
+          </div>
+          <div>
+            <label for="base-from">Input base</label>
+            <select id="base-from" onchange="convertBases()" style="height:42px;padding:0 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--sans);font-size:14px;cursor:pointer;outline:none;min-width:130px">
+              <option value="2">Base 2 — Binary</option>
+              <option value="3">Base 3 — Ternary</option>
+              <option value="4">Base 4 — Quaternary</option>
+              <option value="5">Base 5 — Quinary</option>
+              <option value="6">Base 6 — Senary</option>
+              <option value="7">Base 7 — Septenary</option>
+              <option value="8">Base 8 — Octal</option>
+              <option value="9">Base 9 — Nonary</option>
+              <option value="10" selected>Base 10 — Decimal</option>
+              <option value="11">Base 11 — Undecimal</option>
+              <option value="12">Base 12 — Duodecimal</option>
+              <option value="16">Base 16 — Hexadecimal</option>
+              <option value="32">Base 32 — Duotrigesimal</option>
+              <option value="36">Base 36 — Hexatridecimal</option>
+              <option value="58">Base 58 — Bitcoin Base58</option>
+              <option value="64">Base 64 — Tetrasexagesimal</option>
+            </select>
+          </div>
+        </div>
+        <div id="base-alert"></div>
+
+        <!-- Quick presets -->
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px">
+          <span style="font-size:12px;color:var(--text3);align-self:center;margin-right:2px">Try:</span>
+          <button class="btn btn-sm" onclick="setBaseExample('255','10')">255 decimal</button>
+          <button class="btn btn-sm" onclick="setBaseExample('FF','16')">FF hex</button>
+          <button class="btn btn-sm" onclick="setBaseExample('11111111','2')">11111111 binary</button>
+          <button class="btn btn-sm" onclick="setBaseExample('377','8')">377 octal</button>
+          <button class="btn btn-sm" onclick="setBaseExample('3.14159','10')">3.14159 float</button>
+          <button class="btn btn-sm" onclick="setBaseExample('deadbeef','16')">deadbeef</button>
+          <button class="btn btn-sm" onclick="setBaseExample('1A2B3C','16')">1A2B3C</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results grid -->
+    <div id="bases-results" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px"></div>
+
+    <!-- Bit tools -->
+    <div class="section" id="bit-tools-section" style="display:none">
+      <div class="section-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M10 14h.01M14 14h.01M18 14h.01"/></svg>
+        Bit Inspector
+      </div>
+      <div style="padding:14px">
+        <div id="bit-visual" style="font-family:var(--mono);font-size:13px;line-height:2;overflow-x:auto;white-space:nowrap"></div>
+        <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px" id="bit-stats"></div>
+      </div>
+    </div>
+
+    <!-- Conversion history -->
+    <div class="section" id="conv-history-section" style="display:none">
+      <div class="section-title" style="justify-content:space-between">
+        <span style="display:flex;align-items:center;gap:8px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Recent conversions
+        </span>
+        <button class="btn btn-sm" onclick="clearHistory()" style="font-size:11px;padding:3px 8px">Clear</button>
+      </div>
+      <div id="conv-history" style="padding:10px 14px;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BINARY TAB -->
+<div class="tab-content" id="tab-binary">
+  <div style="max-width:980px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:1rem">
+
+    <!-- Sub-mode toggle -->
+    <div style="display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:6px;width:fit-content">
+      <button class="bin-submode active" id="bsub-encode" onclick="setBinMode('encode')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z"/></svg>
+        Encode → Binary
+      </button>
+      <button class="bin-submode" id="bsub-decode" onclick="setBinMode('decode')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16l-4-4h3V4h2v8h3l-4 4z"/></svg>
+        Binary → Decode
+      </button>
+    </div>
+
+    <!-- ENCODE SIDE -->
+    <div id="bin-encode-panel" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+
+      <!-- Input -->
+      <div class="section">
+        <div class="section-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          Input
+        </div>
+        <div style="padding:14px">
+          <div class="mode-tabs" id="bin-encode-mode-tabs">
+            <button class="mode-tab active" data-bmode="btext">Text</button>
+            <button class="mode-tab" data-bmode="bfile">File / Image</button>
+          </div>
+
+          <!-- Text input -->
+          <div id="bmode-btext">
+            <label for="bin-text-input">Type or paste text</label>
+            <textarea id="bin-text-input" rows="6" placeholder="Hello, world!"></textarea>
+            <div class="action-row" style="margin-top:10px">
+              <button class="btn btn-primary" onclick="encodeToBinary()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/></svg>
+                Convert to Binary
+              </button>
+              <button class="btn btn-sm" onclick="clearBinEncode()">Clear</button>
+            </div>
+          </div>
+
+          <!-- File input -->
+          <div id="bmode-bfile" style="display:none">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+              <span class="badge badge-success" style="font-size:11px">✓ Up to 500 MB</span>
+              <span class="badge badge-info" style="font-size:11px">≤256 MB: Copy + Download</span>
+              <span class="badge badge-warning" style="font-size:11px">>256 MB: Download only (stream)</span>
+            </div>
+            <div class="dropzone" id="bin-dropzone" onclick="document.getElementById('bin-file-input').click()">
+              <input type="file" id="bin-file-input" style="display:none" onchange="encodeFileToBinary(this.files[0])">
+              <div class="dropzone-icon">🖼</div>
+              <p>Drop any file — image, audio, text, video</p>
+              <small>Outputs the raw binary bit stream of every byte in the file</small>
+            </div>
+            <div id="bin-file-info" style="display:none;margin-top:10px"></div>
+            <div id="bin-file-warn" style="margin-top:8px"></div>
+          </div>
+
+          <div id="bin-encode-alert" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div class="section">
+        <div class="section-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v4M6 12v4M10 6h2v2h-2zM10 14h2v2h-2z"/></svg>
+          Binary Output
+        </div>
+        <div style="padding:14px">
+          <div id="bin-out-meta" class="meta-row"></div>
+          <div id="bin-out-format-row" style="display:none;margin-bottom:10px;display:none;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12px;color:var(--text2);white-space:nowrap">Group by:</span>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;margin:0;white-space:nowrap">
+              <input type="radio" name="bin-fmt" value="4" onchange="reformatBinOut()"> 4-bit <span style="color:var(--text3)">(nibble)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;margin:0;white-space:nowrap">
+              <input type="radio" name="bin-fmt" value="8" checked onchange="reformatBinOut()"> 8-bit <span style="color:var(--text3)">(byte)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;margin:0;white-space:nowrap">
+              <input type="radio" name="bin-fmt" value="16" onchange="reformatBinOut()"> 16-bit <span style="color:var(--text3)">(word)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;margin:0;white-space:nowrap">
+              <input type="radio" name="bin-fmt" value="32" onchange="reformatBinOut()"> 32-bit <span style="color:var(--text3)">(dword)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;margin:0;white-space:nowrap">
+              <input type="radio" name="bin-fmt" value="64" onchange="reformatBinOut()"> 64-bit <span style="color:var(--text3)">(qword)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;margin:0;white-space:nowrap">
+              <input type="radio" name="bin-fmt" value="0" onchange="reformatBinOut()"> No spaces
+            </label>
+          </div>
+          <div id="bin-output-box" class="output-box" style="max-height:260px;font-size:12px;line-height:1.9;word-break:break-all">
+            <span class="output-placeholder">Binary output will appear here…</span>
+          </div>
+          <div id="bin-out-actions" style="display:none" class="action-row">
+            <button id="bin-copy-btn" class="btn btn-success" onclick="copyBinOut()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Copy Binary
+            </button>
+            <button class="btn" onclick="downloadBinTxt()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16l-4-4h3V4h2v8h3l-4 4zm-6 2h12v2H6v-2z"/></svg>
+              Download .TXT
+            </button>
+            <button class="btn btn-sm" onclick="sendBinToDecode()">→ Decode</button>
+          </div>
+          <div id="bin-progress-wrap" style="display:none;margin-top:10px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)">
+              <span class="spinner"></span> <span id="bin-progress-label">Processing…</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="bin-progress-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /bin-encode-panel -->
+
+    <!-- DECODE SIDE -->
+    <div id="bin-decode-panel" style="display:none;grid-template-columns:1fr 1fr;gap:1rem">
+
+      <!-- Input -->
+      <div class="section">
+        <div class="section-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v4M6 12v4"/></svg>
+          Binary Input
+        </div>
+        <div style="padding:14px">
+          <label for="bin-decode-input">Paste binary string — spaces, newlines ignored</label>
+          <textarea id="bin-decode-input" rows="6" placeholder="01001000 01100101 01101100 01101100 01101111 00101100 00100000 01110111 01101111 01110010 01101100 01100100 00100001"></textarea>
+          <div style="margin:10px 0;display:flex;align-items:center;gap:10px">
+            <div class="divider" style="flex:1;margin:0"></div>
+            <span style="font-size:12px;color:var(--text3)">or upload file — any size</span>
+            <div class="divider" style="flex:1;margin:0"></div>
+          </div>
+          <!-- File upload: does NOT load into textarea — streamed directly -->
+          <div class="dropzone" id="bindec-dropzone" style="padding:16px" onclick="document.getElementById('bin-txt-input').click()">
+            <input type="file" id="bin-txt-input" accept=".txt,.bin,text/plain,application/octet-stream" style="display:none" onchange="onBinDecFileSelect(this.files[0])">
+            <div class="dropzone-icon" style="font-size:24px">📂</div>
+            <p>Drop .TXT binary file here</p>
+            <small>Streamed chunk-by-chunk — works with files of any size</small>
+          </div>
+          <div id="bindec-file-info" style="display:none;margin-top:8px"></div>
+          <div style="margin-top:12px">
+            <label style="display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Interpret output as:</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+                <input type="radio" name="bin-out-type" value="text" checked> Text (UTF-8)
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+                <input type="radio" name="bin-out-type" value="image/png"> PNG Image
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+                <input type="radio" name="bin-out-type" value="image/jpeg"> JPEG Image
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+                <input type="radio" name="bin-out-type" value="audio/mpeg"> MP3 Audio
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+                <input type="radio" name="bin-out-type" value="audio/webm"> WebM Audio
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+                <input type="radio" name="bin-out-type" value="video/mp4"> MP4 Video
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+                <input type="radio" name="bin-out-type" value="application/octet-stream"> Raw binary
+              </label>
+            </div>
+          </div>
+          <div class="action-row" style="margin-top:12px">
+            <button class="btn btn-primary" onclick="decodeBinary()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16l-4-4h3V4h2v8h3l-4 4z"/></svg>
+              Decode Binary
+            </button>
+            <button class="btn btn-sm" onclick="clearBinDecode()">Clear</button>
+          </div>
+          <div id="bin-decode-alert" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="section">
+        <div class="section-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          Decoded Result
+        </div>
+        <div style="padding:14px">
+          <div id="bin-decode-meta" class="meta-row"></div>
+          <div id="bin-decode-preview">
+            <div class="output-box" style="display:flex;align-items:center;justify-content:center;min-height:180px">
+              <span class="output-placeholder">Decoded result will appear here…</span>
+            </div>
+          </div>
+          <div id="bin-decode-actions" style="display:none" class="action-row">
+            <button class="btn btn-primary" onclick="downloadBinDecoded()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16l-4-4h3V4h2v8h3l-4 4zm-6 2h12v2H6v-2z"/></svg>
+              Download File
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /bin-decode-panel -->
 
   </div>
 </div>
@@ -794,11 +1142,873 @@ document.getElementById('install-btn').addEventListener('click', async () => {
   deferredPrompt = null;
 });
 
+// ═══════════════════════════════════════════════════════════════════
+// BINARY ENCODER / DECODER
+// ═══════════════════════════════════════════════════════════════════
+
+let binRawBytes = null;      // Uint8Array of original file bytes (for encode)
+let binRawBitStr = '';       // pure 0/1 string (no spaces), from last encode
+let binDecodedBlob = null;   // Blob from last decode
+let binDecodedMime = 'text/plain';
+
+// ── Sub-mode switch ───────────────────────────────────────────────
+function setBinMode(mode) {
+  document.querySelectorAll('.bin-submode').forEach(b => b.classList.remove('active'));
+  document.getElementById('bsub-' + mode).classList.add('active');
+  document.getElementById('bin-encode-panel').style.display = mode === 'encode' ? 'grid' : 'none';
+  document.getElementById('bin-decode-panel').style.display = mode === 'decode' ? 'grid' : 'none';
+}
+
+// ── Encode sub-mode tabs (Text / File) ───────────────────────────
+document.querySelectorAll('#bin-encode-mode-tabs .mode-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#bin-encode-mode-tabs .mode-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['btext','bfile'].forEach(m => {
+      document.getElementById('bmode-' + m).style.display = m === btn.dataset.bmode ? '' : 'none';
+    });
+    clearBinEncodeOutput();
+  });
+});
+
+// ── Drag & drop for binary file zone ─────────────────────────────
+const binDz = document.getElementById('bin-dropzone');
+if (binDz) {
+  binDz.addEventListener('dragover', e => { e.preventDefault(); binDz.classList.add('drag-over'); });
+  binDz.addEventListener('dragleave', () => binDz.classList.remove('drag-over'));
+  binDz.addEventListener('drop', e => {
+    e.preventDefault(); binDz.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) encodeFileToBinary(e.dataTransfer.files[0]);
+  });
+}
+
+// ── Text → Binary ────────────────────────────────────────────────
+function encodeToBinary() {
+  const txt = document.getElementById('bin-text-input').value;
+  if (!txt) { showAlert('bin-encode-alert','danger','Enter some text first.'); return; }
+  clearAlert('bin-encode-alert');
+
+  // Encode text as UTF-8 bytes → binary string
+  const enc = new TextEncoder();
+  const bytes = enc.encode(txt);
+  binRawBytes = bytes;
+  buildBinOutput(bytes, 'text');
+}
+
+// ── Constants ─────────────────────────────────────────────────────
+// PREVIEW_BYTES : bytes shown in the box (DOM stays fast regardless of file size)
+// MEM_LIMIT_MB  : below → keep full Uint8Array in RAM for Copy/→Decode
+// HARD_LIMIT_MB : absolute cap — above this we refuse (browser stability)
+const PREVIEW_BYTES  = 10240;   // 10 KB preview
+const MEM_LIMIT_MB   = 256;     // 256 MB in-memory ceiling
+const HARD_LIMIT_MB  = 500;     // 500 MB hard cap
+
+// Lookup table: 0-255 → '00000000'-'11111111' (built once, O(1) per byte)
+const BYTE_TO_BIN = new Array(256);
+for (let i = 0; i < 256; i++) BYTE_TO_BIN[i] = i.toString(2).padStart(8,'0');
+
+let binCurrentFile = null;   // original File reference kept for stream-download
+let binStreamOnly  = false;  // true when file > MEM_LIMIT — no in-RAM bit string
+
+// ── File → Binary ────────────────────────────────────────────────
+function encodeFileToBinary(file) {
+  if (!file) return;
+  clearAlert('bin-encode-alert');
+  const mb = file.size / 1024 / 1024;
+
+  if (mb > HARD_LIMIT_MB) {
+    showAlert('bin-encode-alert','danger',
+      'File is ' + mb.toFixed(1) + ' MB — above the 500 MB maximum. ' +
+      'Split the file into parts and encode each one separately.');
+    return;
+  }
+
+  document.getElementById('bin-file-info').style.display = '';
+  document.getElementById('bin-file-info').innerHTML =
+    '<div class="meta-row">' +
+    '<span class="badge badge-info">📄 ' + esc(file.name) + '</span>' +
+    '<span class="badge badge-neutral">' + formatSize(file.size) + '</span>' +
+    '<span class="badge badge-neutral">' + (file.type || 'unknown') + '</span>' +
+    '</div>';
+
+  binCurrentFile = file;
+  binRawBytes    = null;
+  binRawBitStr   = '';
+  binStreamOnly  = mb > MEM_LIMIT_MB;
+
+  showBinProgress('Reading file…');
+
+  if (!binStreamOnly) {
+    // ── Full read (≤256 MB) ───────────────────────────────────────
+    const rFull = new FileReader();
+    rFull.onprogress = e => { if (e.lengthComputable) setBinProgress(e.loaded / e.total * 55); };
+    rFull.onload = () => {
+      setBinProgress(60);
+      binRawBytes = new Uint8Array(rFull.result);
+      _buildFull(binRawBytes, file.type || 'binary', file.size);
+    };
+    rFull.onerror = () => { hideBinProgress(); showAlert('bin-encode-alert','danger','Could not read file.'); };
+    rFull.readAsArrayBuffer(file);
+  } else {
+    // ── Stream-only (>256 MB): read just first 10 KB for preview ──
+    const rPrev = new FileReader();
+    rPrev.onload = () => {
+      setBinProgress(50);
+      const previewBytes = new Uint8Array(rPrev.result);
+      _renderPreviewOnly(previewBytes, file.type || 'binary', file.size);
+    };
+    rPrev.onerror = () => { hideBinProgress(); showAlert('bin-encode-alert','danger','Could not read file.'); };
+    rPrev.readAsArrayBuffer(file.slice(0, PREVIEW_BYTES));
+  }
+}
+
+// Full in-RAM path: build entire bit string with lookup table then render
+function _buildFull(bytes, typeLabel, totalBytes) {
+  showBinProgress('Converting ' + formatSize(totalBytes) + ' to binary…');
+  requestAnimationFrame(() => setTimeout(() => {
+    // Fast join — 5-10× faster than string concat
+    const parts = new Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) parts[i] = BYTE_TO_BIN[bytes[i]];
+    binRawBitStr = parts.join('');
+    setBinProgress(92);
+    // Preview = first PREVIEW_BYTES of the full string
+    const previewRaw = binRawBitStr.substring(0, PREVIEW_BYTES * 8);
+    _renderBox(previewRaw, totalBytes, typeLabel, false);
+    hideBinProgress();
+  }, 10));
+}
+
+// Stream-only path: only preview bytes were read; full string never in RAM
+function _renderPreviewOnly(previewBytes, typeLabel, totalBytes) {
+  const parts = new Array(previewBytes.length);
+  for (let i = 0; i < previewBytes.length; i++) parts[i] = BYTE_TO_BIN[previewBytes[i]];
+  const previewRaw = parts.join('');
+  _renderBox(previewRaw, totalBytes, typeLabel, true);
+  hideBinProgress();
+  const _mb2 = (totalBytes/1048576).toFixed(1);
+  if (totalBytes <= 50*1048576) {
+    showAlert('bin-encode-alert','warning',
+      _mb2 + ' MB — box shows first 10 KB. Click "Download .TXT" for the full binary stream.');
+  } else {
+    showAlert('bin-encode-alert','warning',
+      _mb2 + ' MB file (above ' + MEM_LIMIT_MB + ' MB ceiling). Preview only. ' +
+      '"Download .TXT" streams it safely chunk-by-chunk to disk. Max supported: 500 MB.');
+  }
+}
+
+// Shared display renderer
+function _renderBox(previewRaw, totalFileBytes, typeLabel, streamOnly) {
+  const fmt = document.querySelector('input[name="bin-fmt"]:checked');
+  const groupSize = fmt ? parseInt(fmt.value) : 8;
+  const truncated = totalFileBytes > PREVIEW_BYTES;
+
+  let display;
+  if (groupSize === 0) {
+    display = previewRaw + (truncated ? '…' : '');
+  } else {
+    const chunks = [];
+    for (let i = 0; i < previewRaw.length; i += groupSize) chunks.push(previewRaw.substring(i, i + groupSize));
+    display = chunks.join(' ') + (truncated ? ' …' : '');
+  }
+
+  // Colour 1s purple, 0s dim — preview is always ≤ 10 KB so this is safe
+  const html = display
+    .replace(/1/g, '<span class="bin-one">1</span>')
+    .replace(/0/g, '<span class="bin-zero">0</span>');
+
+  document.getElementById('bin-output-box').innerHTML = html;
+
+  const totalBits = totalFileBytes * 8;
+  document.getElementById('bin-out-meta').innerHTML =
+    '<span class="badge badge-success">✓ Binary</span>' +
+    '<span class="badge badge-neutral">' + totalFileBytes.toLocaleString() + ' bytes</span>' +
+    '<span class="badge badge-info">' + totalBits.toLocaleString() + ' bits</span>' +
+    (truncated ? '<span class="badge badge-warning">Box: first 10 KB · Download = full file</span>' : '') +
+    (streamOnly ? '<span class="badge badge-danger">Stream-only · Copy unavailable · use Download</span>' : '') +
+    '<span class="badge badge-neutral">' + esc(typeLabel) + '</span>';
+
+  // Hide Copy button when full bit string is not in RAM
+  const copyBtn = document.getElementById('bin-copy-btn');
+  if (copyBtn) copyBtn.style.display = streamOnly ? 'none' : '';
+
+  document.getElementById('bin-out-format-row').style.display = 'flex';
+  document.getElementById('bin-out-actions').style.display = 'flex';
+}
+
+// ── Core used by text path (bytes already in memory) ─────────────
+function buildBinOutput(bytes, typeLabel) {
+  binRawBytes   = bytes;
+  binStreamOnly = false;
+  _buildFull(bytes, typeLabel, bytes.length);
+}
+
+// Re-render preview with new spacing when radio changes
+function reformatBinOut() {
+  if (!binRawBitStr && !binCurrentFile) return;
+  const previewRaw = binRawBitStr
+    ? binRawBitStr.substring(0, PREVIEW_BYTES * 8)
+    : '';
+  if (previewRaw) {
+    _renderBox(previewRaw, (binRawBytes ? binRawBytes.length : binCurrentFile.size), '', binStreamOnly);
+  }
+}
+
+// ── Binary output actions ─────────────────────────────────────────
+function copyBinOut() {
+  if (!binRawBitStr) return; // stream-only: no string in RAM
+  const fmt = document.querySelector('input[name="bin-fmt"]:checked');
+  const groupSize = fmt ? parseInt(fmt.value) : 8;
+  let out;
+  if (groupSize === 0) {
+    out = binRawBitStr;
+  } else {
+    const chunks = [];
+    for (let i = 0; i < binRawBitStr.length; i += groupSize) chunks.push(binRawBitStr.substring(i, i + groupSize));
+    out = chunks.join(' ');
+  }
+  navigator.clipboard.writeText(out).then(() => flashCopy());
+}
+
+// Download — works for ALL sizes including stream-only
+// Streams file through FileReader in 1 MB chunks → Blob parts → single URL
+function downloadBinTxt() {
+  const fmt = document.querySelector('input[name="bin-fmt"]:checked');
+  const groupSize = fmt ? parseInt(fmt.value) : 8;
+  const sep = groupSize === 0 ? '' : ' ';
+
+  if (binRawBitStr) {
+    // Already in RAM — format and hand off as single Blob
+    let out;
+    if (groupSize === 0) {
+      out = binRawBitStr;
+    } else {
+      const chunks = [];
+      for (let i = 0; i < binRawBitStr.length; i += groupSize) chunks.push(binRawBitStr.substring(i, i + groupSize));
+      out = chunks.join(' ');
+    }
+    triggerDownload(URL.createObjectURL(new Blob([out],{type:'text/plain'})), 'binary-output.txt');
+    return;
+  }
+
+  if (!binCurrentFile) return;
+
+  // Stream-only path: read file in 1 MB slices, convert each, accumulate Blob parts
+  const CHUNK = 1048576; // 1 MB
+  const file  = binCurrentFile;
+  const totalChunks = Math.ceil(file.size / CHUNK);
+  let   chunkIdx    = 0;
+  const blobParts   = [];
+  let   isFirst     = true;
+
+  showBinProgress('Preparing download…');
+
+  function readNextChunk() {
+    const start = chunkIdx * CHUNK;
+    const end   = Math.min(start + CHUNK, file.size);
+    const slice = file.slice(start, end);
+    const r     = new FileReader();
+    r.onload = () => {
+      const bytes = new Uint8Array(r.result);
+      const parts = new Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) parts[i] = BYTE_TO_BIN[bytes[i]];
+      const rawChunk = parts.join('');
+
+      // Format into groups
+      let formatted = '';
+      if (groupSize === 0) {
+        formatted = rawChunk;
+      } else {
+        // carry-over: leftover bits from previous chunk that didn't fill a group
+        // For byte-aligned grouping (4 or 8) this is always exact — no carry needed
+        const cArr = [];
+        for (let i = 0; i < rawChunk.length; i += groupSize) cArr.push(rawChunk.substring(i, i + groupSize));
+        formatted = (isFirst ? '' : sep) + cArr.join(sep);
+      }
+
+      blobParts.push(formatted);
+      isFirst = false;
+      chunkIdx++;
+      setBinProgress(Math.round(chunkIdx / totalChunks * 90));
+
+      if (chunkIdx < totalChunks) {
+        setTimeout(readNextChunk, 0); // yield to UI between chunks
+      } else {
+        hideBinProgress();
+        const blob = new Blob(blobParts, { type: 'text/plain' });
+        triggerDownload(URL.createObjectURL(blob), 'binary-output.txt');
+        blobParts.length = 0; // free memory
+      }
+    };
+    r.onerror = () => { hideBinProgress(); showAlert('bin-encode-alert','danger','Download failed while reading chunk ' + chunkIdx); };
+    r.readAsArrayBuffer(slice);
+  }
+  readNextChunk();
+}
+
+function sendBinToDecode() {
+  if (!binRawBitStr) {
+    showAlert('bin-encode-alert','warning','File is stream-only — use Download to get the .TXT, then upload it on the Decode side.');
+    return;
+  }
+  const chunks = [];
+  for (let i = 0; i < binRawBitStr.length; i += 8) chunks.push(binRawBitStr.substring(i, i + 8));
+  document.getElementById('bin-decode-input').value = chunks.join(' ');
+  setBinMode('decode');
+  document.getElementById('bsub-decode').click();
+}
+
+// ── Clear encode ──────────────────────────────────────────────────
+function clearBinEncode() {
+  document.getElementById('bin-text-input').value = '';
+  document.getElementById('bin-file-input').value = '';
+  document.getElementById('bin-file-info').style.display = 'none';
+  clearBinEncodeOutput();
+  clearAlert('bin-encode-alert');
+}
+function clearBinEncodeOutput() {
+  binRawBitStr = '';
+  binRawBytes = null;
+  document.getElementById('bin-output-box').innerHTML = '<span class="output-placeholder">Binary output will appear here…</span>';
+  document.getElementById('bin-out-meta').innerHTML = '';
+  document.getElementById('bin-out-format-row').style.display = 'none';
+  document.getElementById('bin-out-actions').style.display = 'none';
+}
+
+// ── Binary → Decode ───────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════════
+// BINARY DECODER — STREAMING ENGINE
+//
+// Two decode paths:
+//   A) Paste path  : textarea text → strip non-bits → chunk-convert → Blob parts
+//   B) File path   : .txt File → read in 4 MB text slices → chunk-convert → Blob parts
+//
+// Neither path ever holds the full decoded byte array in one allocation.
+// Blob.createObjectURL hands the browser a streamable handle so even a
+// 1 GB video decodes and plays back without touching JS heap again.
+//
+// Bit→byte lookup: pre-built 256-entry reverse table ('00000000'→0 … '11111111'→255)
+// is O(1) per byte vs parseInt(str,2) which re-parses every call.
+// ═══════════════════════════════════════════════════════════════════
+
+// Reverse lookup: 8-char binary string → byte value 0-255
+const BIN_TO_BYTE = (() => {
+  const t = {};
+  for (let i = 0; i < 256; i++) t[i.toString(2).padStart(8,'0')] = i;
+  return t;
+})();
+
+let binDecFile      = null;   // File reference when using upload path
+let binDecFromFile  = false;  // true = file path, false = textarea path
+
+// ── File selected via dropzone (does NOT read into textarea) ──────
+function onBinDecFileSelect(file) {
+  if (!file) return;
+  binDecFile     = file;
+  binDecFromFile = true;
+  clearAlert('bin-decode-alert');
+
+  // Show file info badge
+  document.getElementById('bindec-file-info').style.display = '';
+  document.getElementById('bindec-file-info').innerHTML =
+    '<div class="meta-row">' +
+    '<span class="badge badge-info">📄 ' + esc(file.name) + '</span>' +
+    '<span class="badge badge-neutral">' + formatSize(file.size) + '</span>' +
+    '<span class="badge badge-success">Ready — click Decode Binary</span>' +
+    '</div>';
+}
+
+// Drag & drop on the bindec dropzone
+const bindecDz = document.getElementById('bindec-dropzone');
+if (bindecDz) {
+  bindecDz.addEventListener('dragover', e => { e.preventDefault(); bindecDz.classList.add('drag-over'); });
+  bindecDz.addEventListener('dragleave', () => bindecDz.classList.remove('drag-over'));
+  bindecDz.addEventListener('drop', e => {
+    e.preventDefault(); bindecDz.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) onBinDecFileSelect(e.dataTransfer.files[0]);
+  });
+}
+
+// ── Main decode entry point ───────────────────────────────────────
+function decodeBinary() {
+  clearAlert('bin-decode-alert');
+  const outType = document.querySelector('input[name="bin-out-type"]:checked').value;
+  binDecodedMime = outType;
+
+  if (binDecFromFile && binDecFile) {
+    _decodeFromFile(binDecFile, outType);
+  } else {
+    _decodeFromTextarea(outType);
+  }
+}
+
+// ── Path A: textarea paste ────────────────────────────────────────
+function _decodeFromTextarea(outType) {
+  const raw = document.getElementById('bin-decode-input').value;
+  if (!raw.trim()) { showAlert('bin-decode-alert','danger','Paste a binary string or upload a .TXT file first.'); return; }
+
+  showBinProgress('Stripping non-bit characters…');
+  requestAnimationFrame(() => setTimeout(() => {
+    // Strip in one regex pass — fast for strings up to ~50 MB
+    const bits = raw.replace(/[^01]/g, '');
+    if (!bits) { hideBinProgress(); showAlert('bin-decode-alert','danger','No 0s or 1s found.'); return; }
+    if (bits.length % 8 !== 0) {
+      showAlert('bin-decode-alert','warning',
+        'Bit count (' + bits.length.toLocaleString() + ') is not a multiple of 8 — padding last byte with zeros.');
+    }
+    const padded = bits.length % 8 === 0 ? bits : bits.padEnd(Math.ceil(bits.length/8)*8,'0');
+    setBinProgress(30);
+    _bitsToBlob(padded, 0, outType, padded.length / 8);
+  }, 10));
+}
+
+// ── Path B: file upload — streams in 4 MB text slices ────────────
+function _decodeFromFile(file, outType) {
+  const READ_CHUNK = 4 * 1024 * 1024; // 4 MB text at a time
+  const totalExpectedBytes = Math.floor(file.size / 9); // rough: each byte = 8 chars + 1 space
+  showBinProgress('Decoding ' + formatSize(file.size) + ' binary file…');
+
+  const blobParts = [];
+  let   leftover  = '';   // partial byte bits that didn't align at chunk boundary
+  let   offset    = 0;
+  let   byteCount = 0;
+
+  function readNext() {
+    if (offset >= file.size) {
+      // Flush leftover
+      if (leftover.length > 0) {
+        const padded = leftover.padEnd(8,'0');
+        const b = BIN_TO_BYTE[padded] !== undefined ? BIN_TO_BYTE[padded] : parseInt(padded,2);
+        blobParts.push(new Uint8Array([b]));
+        byteCount++;
+      }
+      _finaliseDecode(blobParts, byteCount, outType);
+      return;
+    }
+
+    const slice = file.slice(offset, offset + READ_CHUNK);
+    const r = new FileReader();
+    r.onload = () => {
+      // Strip non-bit chars from this chunk
+      const bits = leftover + r.result.replace(/[^01]/g, '');
+      leftover = '';
+
+      // Convert complete bytes from this chunk
+      const usable = Math.floor(bits.length / 8) * 8;
+      const segment = bits.substring(0, usable);
+      leftover = bits.substring(usable); // save partial byte for next chunk
+
+      const chunkBytes = new Uint8Array(usable / 8);
+      for (let i = 0, bi = 0; i < usable; i += 8, bi++) {
+        const key = segment.substring(i, i+8);
+        chunkBytes[bi] = BIN_TO_BYTE[key] !== undefined ? BIN_TO_BYTE[key] : parseInt(key,2);
+      }
+      blobParts.push(chunkBytes);
+      byteCount += chunkBytes.length;
+
+      offset += READ_CHUNK;
+      setBinProgress(Math.min(92, offset / file.size * 92));
+      setTimeout(readNext, 0); // yield to UI between chunks
+    };
+    r.onerror = () => { hideBinProgress(); showAlert('bin-decode-alert','danger','Error reading file chunk at offset ' + offset); };
+    r.readAsText(slice);
+  }
+  readNext();
+}
+
+// ── Convert a full in-memory bit string to Blob (textarea path) ───
+function _bitsToBlob(bits, _unused, outType, byteCount) {
+  showBinProgress('Converting bits to bytes…');
+  requestAnimationFrame(() => setTimeout(() => {
+    // Process in 500 KB chunks to keep UI alive
+    const CHUNK = 500000 * 8; // bits
+    const blobParts = [];
+    let offset = 0;
+
+    function processChunk() {
+      const end = Math.min(offset + CHUNK, bits.length);
+      const segment = bits.substring(offset, end);
+      const chunkBytes = new Uint8Array(segment.length / 8);
+      for (let i = 0, bi = 0; i < segment.length; i += 8, bi++) {
+        const key = segment.substring(i, i+8);
+        chunkBytes[bi] = BIN_TO_BYTE[key] !== undefined ? BIN_TO_BYTE[key] : parseInt(key,2);
+      }
+      blobParts.push(chunkBytes);
+      offset = end;
+      setBinProgress(30 + Math.round(offset / bits.length * 65));
+
+      if (offset < bits.length) {
+        setTimeout(processChunk, 0);
+      } else {
+        _finaliseDecode(blobParts, byteCount, outType);
+      }
+    }
+    processChunk();
+  }, 10));
+}
+
+// ── Finalise: assemble Blob, render preview ───────────────────────
+function _finaliseDecode(blobParts, byteCount, outType) {
+  setBinProgress(98);
+  const blob = new Blob(blobParts, { type: outType });
+  binDecodedBlob = blob;
+  hideBinProgress();
+
+  if (outType === 'text') {
+    // Stream text via FileReader to avoid huge string allocation
+    const r = new FileReader();
+    r.onload = () => {
+      const text = r.result;
+      const preview = esc(text.substring(0, 12000)) + (text.length > 12000 ? '\n…[truncated — download for full text]' : '');
+      document.getElementById('bin-decode-preview').innerHTML =
+        '<div class="preview-wrap"><pre>' + preview + '</pre></div>';
+      document.getElementById('bin-decode-meta').innerHTML =
+        '<span class="badge badge-success">✓ Decoded</span>' +
+        '<span class="badge badge-info">text/plain</span>' +
+        '<span class="badge badge-neutral">' + byteCount.toLocaleString() + ' bytes · ' + text.length.toLocaleString() + ' chars</span>';
+      document.getElementById('bin-decode-actions').style.display = 'flex';
+    };
+    r.onerror = () => {
+      showAlert('bin-decode-alert','danger','Could not decode as UTF-8. Try selecting a different output type.');
+    };
+    r.readAsText(blob, 'utf-8');
+  } else {
+    renderBinDecodeMedia(blob, outType, byteCount);
+  }
+}
+
+// ── Render media preview ──────────────────────────────────────────
+function renderBinDecodeMedia(blob, mime, byteCount) {
+  const url = URL.createObjectURL(blob);
+  let previewHtml = '';
+
+  if (mime.startsWith('image/')) {
+    previewHtml = '<div class="preview-wrap"><img src="' + url + '" alt="Decoded image" style="max-height:280px"></div>';
+  } else if (mime.startsWith('audio/')) {
+    previewHtml = '<div class="preview-wrap"><audio controls src="' + url + '" style="width:100%"></audio></div>';
+  } else if (mime.startsWith('video/')) {
+    // Video: use object URL — browser streams it; works for any size
+    previewHtml =
+      '<div class="preview-wrap">' +
+      '<video controls src="' + url + '" style="max-height:280px;width:100%" preload="metadata">' +
+      'Your browser does not support video playback.' +
+      '</video>' +
+      '</div>' +
+      '<div style="margin-top:8px;font-size:12px;color:var(--text3)">▶ Video streams directly from memory — no re-download needed. Use Download to save.</div>';
+  } else {
+    previewHtml =
+      '<div class="alert alert-success" style="margin:0">' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' +
+      'File reconstructed (' + formatSize(byteCount) + '). Click Download to save.' +
+      '</div>';
+  }
+
+  document.getElementById('bin-decode-preview').innerHTML = previewHtml;
+  document.getElementById('bin-decode-meta').innerHTML =
+    '<span class="badge badge-success">✓ Decoded</span>' +
+    '<span class="badge badge-info">' + esc(mime) + '</span>' +
+    '<span class="badge badge-neutral">' + formatSize(byteCount) + '</span>';
+  document.getElementById('bin-decode-actions').style.display = 'flex';
+}
+
+// ── Download decoded file ─────────────────────────────────────────
+function downloadBinDecoded() {
+  if (!binDecodedBlob) return;
+  const url = URL.createObjectURL(binDecodedBlob);
+  const ext = mimeToExt(binDecodedMime);
+  triggerDownload(url, 'decoded-binary.' + ext);
+}
+
+// ── Clear decode panel ────────────────────────────────────────────
+function clearBinDecode() {
+  document.getElementById('bin-decode-input').value = '';
+  document.getElementById('bin-txt-input').value = '';
+  document.getElementById('bindec-file-info').style.display = 'none';
+  document.getElementById('bin-decode-preview').innerHTML =
+    '<div class="output-box" style="display:flex;align-items:center;justify-content:center;min-height:180px">' +
+    '<span class="output-placeholder">Decoded result will appear here…</span></div>';
+  document.getElementById('bin-decode-meta').innerHTML = '';
+  document.getElementById('bin-decode-actions').style.display = 'none';
+  clearAlert('bin-decode-alert');
+  binDecodedBlob = null;
+  binDecFile     = null;
+  binDecFromFile = false;
+}
+
+// ── Binary progress helpers ───────────────────────────────────────
+function showBinProgress(label) {
+  document.getElementById('bin-progress-wrap').style.display = '';
+  document.getElementById('bin-progress-label').textContent = label || 'Processing…';
+  setBinProgress(5);
+}
+function hideBinProgress() { document.getElementById('bin-progress-wrap').style.display = 'none'; }
+function setBinProgress(pct) { document.getElementById('bin-progress-fill').style.width = Math.min(100,pct) + '%'; }
+
 // Service worker registration
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// NUMBER BASE CONVERTER
+// ═══════════════════════════════════════════════════════════════════
+
+// Alphabet for bases up to 64
+const ALPHA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+/';
+
+// Bitcoin Base58 alphabet (excludes 0, O, I, l)
+const B58_ALPHA = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+
+let convHistory = [];
+
+// All target bases shown in result cards
+const TARGET_BASES = [
+  { base: 2,  label: 'Binary',           short: 'BIN' },
+  { base: 3,  label: 'Ternary',          short: 'TER' },
+  { base: 4,  label: 'Quaternary',       short: 'QUA' },
+  { base: 7,  label: 'Septenary',        short: 'SEP' },
+  { base: 8,  label: 'Octal',            short: 'OCT' },
+  { base: 10, label: 'Decimal',          short: 'DEC' },
+  { base: 11, label: 'Undecimal',        short: 'B11' },
+  { base: 12, label: 'Duodecimal',       short: 'B12' },
+  { base: 16, label: 'Hexadecimal',      short: 'HEX' },
+  { base: 20, label: 'Vigesimal',        short: 'B20' },
+  { base: 32, label: 'Base 32',          short: 'B32' },
+  { base: 36, label: 'Base 36',          short: 'B36' },
+  { base: 58, label: 'Base 58 (BTC)',    short: 'B58' },
+  { base: 64, label: 'Base 64',          short: 'B64' },
+];
+
+// ── Parse: convert string in `fromBase` to a BigInt (integer part)
+//    and a decimal fraction (as a JS float for fractional display)
+function parseNumber(str, fromBase) {
+  str = str.trim();
+  const neg = str.startsWith('-');
+  if (neg) str = str.slice(1);
+
+  const dotIdx = str.indexOf('.');
+  let intPart = dotIdx === -1 ? str : str.slice(0, dotIdx);
+  let fracStr = dotIdx === -1 ? '' : str.slice(dotIdx + 1);
+
+  // Validate characters
+  const alpha = fromBase === 58 ? B58_ALPHA : ALPHA.slice(0, fromBase);
+  const re = new RegExp('^[' + alpha.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ']*$', 'i');
+  if (!re.test(intPart) || !re.test(fracStr)) throw new Error('Invalid digits for base ' + fromBase);
+
+  // Integer part → BigInt
+  let intVal = 0n;
+  const bigBase = BigInt(fromBase);
+  for (const ch of intPart.toUpperCase()) {
+    const v = fromBase === 58 ? B58_ALPHA.indexOf(ch) :
+              ALPHA.indexOf(ch) !== -1 ? ALPHA.indexOf(ch) : parseInt(ch, 36);
+    if (v < 0 || v >= fromBase) throw new Error('Invalid digit: ' + ch);
+    intVal = intVal * bigBase + BigInt(v);
+  }
+
+  // Fractional part → JS float
+  let fracVal = 0;
+  if (fracStr) {
+    let place = fromBase;
+    for (const ch of fracStr.toUpperCase()) {
+      const v = ALPHA.indexOf(ch);
+      if (v < 0 || v >= fromBase) throw new Error('Invalid fraction digit: ' + ch);
+      fracVal += v / place;
+      place *= fromBase;
+    }
+  }
+
+  return { intVal: neg ? -intVal : intVal, fracVal: neg ? -fracVal : fracVal, hasFrac: !!fracStr };
+}
+
+// ── Convert BigInt to string in toBase
+function bigIntToBase(n, toBase) {
+  if (n === 0n) return '0';
+  const neg = n < 0n;
+  if (neg) n = -n;
+  const alpha = toBase === 58 ? B58_ALPHA : ALPHA;
+  const bigBase = BigInt(toBase);
+  let result = '';
+  while (n > 0n) {
+    const rem = n % bigBase;
+    result = alpha[Number(rem)] + result;
+    n = n / bigBase;
+  }
+  return (neg ? '-' : '') + result;
+}
+
+// ── Convert fractional float to base string (up to 20 digits)
+function fracToBase(frac, toBase, maxDigits = 20) {
+  if (frac <= 0) return '';
+  const alpha = ALPHA;
+  let result = '';
+  let val = Math.abs(frac);
+  for (let i = 0; i < maxDigits; i++) {
+    val *= toBase;
+    const digit = Math.floor(val);
+    result += alpha[digit] || '0';
+    val -= digit;
+    if (val < 1e-10) break;
+  }
+  return result;
+}
+
+// ── Main convert function
+function convertBases() {
+  const raw = document.getElementById('base-input').value.trim();
+  const fromBase = parseInt(document.getElementById('base-from').value);
+  const resultsEl = document.getElementById('bases-results');
+  const alertEl = document.getElementById('base-alert');
+
+  alertEl.innerHTML = '';
+
+  if (!raw) {
+    resultsEl.innerHTML = '';
+    document.getElementById('bit-tools-section').style.display = 'none';
+    document.getElementById('conv-history-section').style.display = 'none';
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = parseNumber(raw, fromBase);
+  } catch(e) {
+    alertEl.innerHTML = '<div class="alert alert-danger"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' + esc(e.message) + '</div>';
+    resultsEl.innerHTML = '';
+    return;
+  }
+
+  const { intVal, fracVal, hasFrac } = parsed;
+  const cards = [];
+
+  for (const { base, label, short } of TARGET_BASES) {
+    const intStr = bigIntToBase(intVal < 0n ? -intVal : intVal, base).toUpperCase();
+    const intDisplay = (intVal < 0n ? '-' : '') + intStr;
+    let display = intDisplay;
+
+    if (hasFrac) {
+      const fracStr = fracToBase(Math.abs(fracVal), base);
+      if (fracStr) display += '.' + fracStr;
+    }
+
+    const isSource = base === fromBase;
+    const isBig = display.length > 24;
+
+    cards.push(
+      '<div class="base-card' + (isSource ? ' highlight' : '') + '" onclick="copyBaseVal(\'' + display.replace(/'/g,"\\'") + '\')">' +
+      '<div class="base-card-name">' +
+      '<span>Base ' + base + ' <span style="color:var(--text3)">— ' + label + '</span></span>' +
+      (isSource ? '<span class="base-card-badge">source</span>' : '<span class="base-card-badge">' + short + '</span>') +
+      '</div>' +
+      '<div class="base-card-value' + (isBig ? ' overflow' : '') + '">' + esc(display) + '</div>' +
+      '<span class="base-card-copy">Copy</span>' +
+      '</div>'
+    );
+  }
+
+  resultsEl.innerHTML = cards.join('');
+
+  // Bit inspector — only for integers that fit in 64-bit
+  const bitSection = document.getElementById('bit-tools-section');
+  if (intVal >= 0n && intVal <= 0xFFFFFFFFFFFFFFFFn) {
+    renderBitInspector(intVal, hasFrac ? fracVal : null);
+    bitSection.style.display = '';
+  } else {
+    bitSection.style.display = 'none';
+  }
+
+  // Add to history
+  const decStr = bigIntToBase(intVal < 0n ? -intVal : intVal, 10);
+  const histEntry = { input: raw, fromBase, decimal: (intVal < 0n ? '-' : '') + decStr, ts: Date.now() };
+  convHistory = [histEntry, ...convHistory.filter(h => h.input !== raw || h.fromBase !== fromBase)].slice(0, 20);
+  renderHistory();
+}
+
+function copyBaseVal(val) {
+  navigator.clipboard.writeText(val).then(() => flashCopy());
+}
+
+// ── Bit inspector
+function renderBitInspector(intVal, fracVal) {
+  const bitStr = intVal === 0n ? '0' : intVal.toString(2);
+  const padded = bitStr.padStart(Math.ceil(bitStr.length / 8) * 8, '0');
+  const bytes = padded.match(/.{8}/g) || [];
+
+  let labelsHtml = '<div class="bit-labels">';
+  let bitsHtml = '<div class="bit-group">';
+  bytes.forEach((byte, bi) => {
+    if (bi > 0) { labelsHtml += '<span style="width:6px"></span>'; bitsHtml += '</div><div class="bit-group">'; }
+    for (let i = 0; i < 8; i++) {
+      const pos = (bytes.length - 1 - bi) * 8 + (7 - i);
+      labelsHtml += '<span class="bit-label">' + pos + '</span>';
+      bitsHtml += '<span class="bit bit-' + byte[i] + '">' + byte[i] + '</span>';
+    }
+  });
+  labelsHtml += '</div>';
+  bitsHtml += '</div>';
+
+  document.getElementById('bit-visual').innerHTML = labelsHtml + bitsHtml;
+
+  // Stats
+  const ones = bitStr.split('').filter(b => b === '1').length;
+  const zeros = padded.length - ones;
+  const decVal = Number(intVal);
+  const stats = [
+    { label: 'Bit length', value: padded.length },
+    { label: 'Set bits (1s)', value: ones },
+    { label: 'Clear bits (0s)', value: zeros },
+    { label: 'Byte count', value: bytes.length },
+    { label: 'Decimal', value: intVal.toString() },
+    { label: 'Signed 32-bit', value: decVal <= 0x7FFFFFFF ? new Int32Array([Number(intVal & 0xFFFFFFFFn)])[0] : 'overflow' },
+    { label: 'IEEE 754 float', value: decVal <= Number.MAX_SAFE_INTEGER ? new Float32Array([decVal])[0].toPrecision(7) : '—' },
+    { label: 'Bit parity', value: ones % 2 === 0 ? 'Even' : 'Odd' },
+  ];
+
+  document.getElementById('bit-stats').innerHTML = stats.map(s =>
+    '<div class="stat-mini"><div class="stat-mini-label">' + s.label + '</div><div class="stat-mini-value">' + s.value + '</div></div>'
+  ).join('');
+}
+
+// ── History
+function renderHistory() {
+  const el = document.getElementById('conv-history');
+  const sec = document.getElementById('conv-history-section');
+  if (!convHistory.length) { sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  el.innerHTML = convHistory.map((h, i) =>
+    '<div class="hist-row" onclick="loadHistory(' + i + ')">' +
+    '<span class="hist-val">' + esc(h.input) + '</span>' +
+    '<span class="hist-arrow">base ' + h.fromBase + ' →</span>' +
+    '<span style="color:var(--text2)">dec ' + esc(h.decimal) + '</span>' +
+    '<span style="margin-left:auto;font-size:11px;color:var(--text3)">' + timeAgo(h.ts) + '</span>' +
+    '</div>'
+  ).join('');
+}
+
+function loadHistory(i) {
+  const h = convHistory[i];
+  if (!h) return;
+  document.getElementById('base-input').value = h.input;
+  document.getElementById('base-from').value = h.fromBase;
+  convertBases();
+}
+
+function clearHistory() {
+  convHistory = [];
+  document.getElementById('conv-history-section').style.display = 'none';
+}
+
+function setBaseExample(val, base) {
+  document.getElementById('base-input').value = val;
+  document.getElementById('base-from').value = base;
+  convertBases();
+}
+
+function timeAgo(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 10) return 'just now';
+  if (s < 60) return s + 's ago';
+  return Math.floor(s / 60) + 'm ago';
 }
 </script>
 </body>
