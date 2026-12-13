@@ -247,6 +247,24 @@ textarea{min-height:100px}
 
 select:focus{outline:2px solid var(--accent);outline-offset:1px}
 
+/* Web Fetch */
+.wf-status-ok{color:var(--success);font-weight:600}
+.wf-status-err{color:var(--danger);font-weight:600}
+.wf-status-warn{color:var(--warning);font-weight:600}
+.wf-view-tab{padding:5px 12px;font-size:12px;font-weight:500;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .15s}
+.wf-view-tab:hover{color:var(--text);border-color:var(--border2)}
+.wf-view-tab.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent2)}
+.wf-asset-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-size:12px}
+.wf-asset-card-label{color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.wf-asset-card-val{font-family:var(--mono);color:var(--text);word-break:break-all;font-size:11px;margin-bottom:8px;max-height:40px;overflow:hidden}
+.wf-hist-row{display:flex;align-items:center;gap:10px;padding:7px 10px;background:var(--surface2);border-radius:8px;font-size:12px;cursor:pointer;transition:background .1s}
+.wf-hist-row:hover{background:var(--surface3)}
+.wf-json-key{color:var(--accent2)}
+.wf-json-str{color:var(--success)}
+.wf-json-num{color:var(--warning)}
+.wf-json-bool{color:var(--danger)}
+.wf-json-null{color:var(--text3)}
+
 /* Encrypt button on every output */
 .btn-encrypt{border-color:rgba(124,111,224,0.4);color:var(--accent2)}
 .btn-encrypt:hover{background:var(--accent-bg);border-color:var(--accent)}
@@ -326,6 +344,10 @@ select:focus{outline:2px solid var(--accent);outline-offset:1px}
   <button class="tab" data-tab="e2e">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
     E2E Encrypt
+  </button>
+  <button class="tab" data-tab="webfetch">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+    Web Fetch
   </button>
   <button class="tab" data-tab="about">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -1050,6 +1072,168 @@ select:focus{outline:2px solid var(--accent);outline-offset:1px}
         <button class="btn btn-sm" onclick="sendModalEncToDecrypt()">→ Decrypt tab</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- WEB FETCH TAB -->
+<div class="tab-content" id="tab-webfetch">
+  <div style="max-width:980px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:1rem">
+
+    <!-- CORS info banner -->
+    <div class="alert alert-warning" style="margin:0;border-radius:var(--radius-lg);padding:14px 18px;line-height:1.7">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div>
+        <strong>CORS-only fetching (works only when self-hosted, not in the claude.ai preview)</strong> — browsers enforce a security policy that blocks cross-origin requests to most websites. This tab works with <strong>public APIs, CORS-enabled endpoints, raw GitHub/CDN files, and open data URLs</strong>. Login-protected or private sites will be blocked by the browser — not this app.
+        <span id="wf-cors-examples" style="display:block;margin-top:4px;font-size:12px;opacity:.8">Try: <code>https://api.github.com/users/octocat</code> · <code>https://httpbin.org/json</code> · <code>https://jsonplaceholder.typicode.com/posts/1</code> · <code>https://api.coindesk.com/v1/bpi/currentprice.json</code></span>
+      </div>
+    </div>
+
+    <!-- URL Input row -->
+    <div class="section">
+      <div class="section-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+        URL / Endpoint
+      </div>
+      <div style="padding:14px">
+        <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end">
+          <div>
+            <label for="wf-url">URL to fetch</label>
+            <input type="text" id="wf-url" placeholder="https://api.example.com/data.json" style="font-family:var(--mono);font-size:13px" onkeydown="if(event.key==='Enter')wfFetch()">
+          </div>
+          <div>
+            <label for="wf-method">Method</label>
+            <select id="wf-method" style="height:42px;padding:0 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;cursor:pointer;outline:none;min-width:90px">
+              <option>GET</option>
+              <option>POST</option>
+              <option>PUT</option>
+              <option>DELETE</option>
+              <option>HEAD</option>
+            </select>
+          </div>
+          <div>
+            <button class="btn btn-primary" onclick="wfFetch()" style="height:42px;white-space:nowrap">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              Fetch
+            </button>
+          </div>
+        </div>
+
+        <!-- Advanced options (collapsible) -->
+        <div style="margin-top:12px">
+          <button class="btn btn-sm" onclick="wfToggleAdvanced()" id="wf-adv-btn">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Advanced options
+          </button>
+        </div>
+        <div id="wf-advanced" style="display:none;margin-top:12px;display:none;flex-direction:column;gap:10px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label for="wf-headers">Custom headers (JSON)</label>
+              <textarea id="wf-headers" rows="3" placeholder='{"Authorization":"Bearer token","Accept":"application/json"}' style="font-size:12px;font-family:var(--mono)"></textarea>
+            </div>
+            <div>
+              <label for="wf-body">Request body (POST/PUT)</label>
+              <textarea id="wf-body" rows="3" placeholder='{"key":"value"}' style="font-size:12px;font-family:var(--mono)"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;margin:0">
+              <input type="checkbox" id="wf-follow-redirect" checked> Follow redirects
+            </label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;margin:0">
+              <input type="checkbox" id="wf-include-headers"> Include response headers in output
+            </label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;margin:0">
+              <input type="checkbox" id="wf-pretty-json" checked> Pretty-print JSON
+            </label>
+          </div>
+        </div>
+
+        <!-- Quick URL presets -->
+        <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <span style="font-size:11px;color:var(--text3)">Quick:</span>
+          <button class="btn btn-sm" onclick="wfPreset('https://api.github.com/users/octocat')">GitHub user</button>
+          <button class="btn btn-sm" onclick="wfPreset('https://httpbin.org/json')">httpbin JSON</button>
+          <button class="btn btn-sm" onclick="wfPreset('https://jsonplaceholder.typicode.com/posts/1')">JSON placeholder</button>
+          <button class="btn btn-sm" onclick="wfPreset('https://api.coindesk.com/v1/bpi/currentprice.json')">Bitcoin price</button>
+          <button class="btn btn-sm" onclick="wfPreset('https://ipapi.co/json/')">My IP info</button>
+          <button class="btn btn-sm" onclick="wfPreset('https://api.agify.io?name=michael')">Agify API</button>
+        </div>
+
+        <div id="wf-fetch-alert" style="margin-top:10px"></div>
+        <div id="wf-progress" style="display:none;margin-top:10px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)">
+            <span class="spinner"></span> <span id="wf-progress-label">Fetching…</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="wf-progress-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Response Info -->
+    <div id="wf-response-section" style="display:none">
+      <div class="section">
+        <div class="section-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z"/></svg>
+          Response
+        </div>
+        <div style="padding:14px">
+          <!-- Status + meta -->
+          <div class="meta-row" id="wf-resp-meta"></div>
+
+          <!-- Response headers (collapsible) -->
+          <div id="wf-resp-headers-wrap" style="display:none;margin-top:10px">
+            <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Response Headers</div>
+            <div class="output-box" id="wf-resp-headers" style="font-size:11px;max-height:120px"></div>
+          </div>
+
+          <!-- Content type tabs -->
+          <div id="wf-view-tabs" style="margin-top:14px;display:flex;gap:4px;flex-wrap:wrap"></div>
+
+          <!-- Preview area -->
+          <div id="wf-preview" style="margin-top:10px"></div>
+
+          <!-- Output actions -->
+          <div class="action-row" id="wf-output-actions" style="margin-top:14px;display:none;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" onclick="wfSendToEncode()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/></svg>
+              → Base64 Encode
+            </button>
+            <button class="btn btn-sm" onclick="wfSendToBinary()">→ Binary</button>
+            <button class="btn btn-sm btn-encrypt" onclick="wfSendToEncrypt()">🔐 Encrypt</button>
+            <button class="btn btn-sm" onclick="wfDownloadRaw()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16l-4-4h3V4h2v8h3l-4 4zm-6 2h12v2H6v-2z"/></svg>
+              Download Raw
+            </button>
+            <button class="btn btn-sm" onclick="wfCopyRaw()">Copy Raw</button>
+          </div>
+
+          <!-- Extracted assets -->
+          <div id="wf-assets-section" style="display:none;margin-top:16px">
+            <div class="divider"></div>
+            <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:8px">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              Extracted assets
+              <span id="wf-asset-count" class="badge badge-neutral"></span>
+            </div>
+            <div id="wf-assets-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="section" id="wf-history-section" style="display:none">
+      <div class="section-title" style="justify-content:space-between">
+        <span style="display:flex;align-items:center;gap:8px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Fetch history
+        </span>
+        <button class="btn btn-sm" onclick="wfClearHistory()" style="font-size:11px">Clear</button>
+      </div>
+      <div id="wf-history-list" style="padding:10px 14px;display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto"></div>
+    </div>
+
   </div>
 </div>
 
@@ -2504,6 +2688,388 @@ function sendModalEncToDecrypt() {
 document.getElementById('enc-modal').addEventListener('click', function(e) {
   if (e.target === this) closeEncryptModal();
 });
+
+// ═══════════════════════════════════════════════════════════════════
+// WEB FETCH ENGINE
+// Pure client-side fetch() — works only with CORS-enabled URLs.
+// Features:
+//  • GET/POST/PUT/DELETE/HEAD with custom headers + body
+//  • Auto-detect response type: JSON, HTML, plain text, image, binary
+//  • Syntax-highlighted JSON renderer (no library needed)
+//  • Extract all URLs / links / image srcs from HTML responses
+//  • Pipe raw response to Base64 Encode, Binary, or E2E Encrypt tabs
+//  • Per-session fetch history (last 30 entries)
+// ═══════════════════════════════════════════════════════════════════
+
+let wfRawText    = '';      // last response as text
+let wfRawBlob    = null;    // last response as Blob
+let wfMime       = '';      // detected MIME
+let wfUrl        = '';      // last fetched URL
+let wfHistory    = [];      // [{url,status,mime,ts}]
+let wfAdvOpen    = false;
+
+// ── Preset / Advanced toggle ──────────────────────────────────────
+function wfPreset(url) {
+  document.getElementById('wf-url').value = url;
+  wfFetch();
+}
+
+function wfToggleAdvanced() {
+  wfAdvOpen = !wfAdvOpen;
+  const el = document.getElementById('wf-advanced');
+  el.style.display = wfAdvOpen ? 'flex' : 'none';
+  document.getElementById('wf-adv-btn').innerHTML = wfAdvOpen
+    ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg> Advanced options'
+    : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Advanced options';
+}
+
+// ── Main fetch ────────────────────────────────────────────────────
+async function wfFetch() {
+  const url = document.getElementById('wf-url').value.trim();
+  if (!url) { showAlert('wf-fetch-alert','danger','Enter a URL first.'); return; }
+  if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    showAlert('wf-fetch-alert','danger','URL must start with http:// or https://');
+    return;
+  }
+  clearAlert('wf-fetch-alert');
+  wfShowProgress('Connecting…');
+  document.getElementById('wf-response-section').style.display = 'none';
+  document.getElementById('wf-output-actions').style.display   = 'none';
+  wfRawText = ''; wfRawBlob = null; wfMime = ''; wfUrl = url;
+
+  // Build fetch options
+  const method = document.getElementById('wf-method').value;
+  const opts   = { method, mode: 'cors', credentials: 'omit' };
+
+  // Parse custom headers
+  const headersRaw = document.getElementById('wf-headers').value.trim();
+  if (headersRaw) {
+    try { opts.headers = JSON.parse(headersRaw); }
+    catch { showAlert('wf-fetch-alert','warning','Custom headers JSON is invalid — ignoring.'); }
+  }
+
+  // Body for POST/PUT
+  const bodyRaw = document.getElementById('wf-body').value.trim();
+  if (bodyRaw && ['POST','PUT','PATCH'].includes(method)) {
+    opts.body = bodyRaw;
+    if (!opts.headers) opts.headers = {};
+    if (!opts.headers['Content-Type']) opts.headers['Content-Type'] = 'application/json';
+  }
+
+  const t0 = Date.now();
+  let resp;
+  try {
+    resp = await fetch(url, opts);
+  } catch(e) {
+    wfHideProgress();
+    const hosted = location.hostname.endsWith('claude.ai') || location.hostname.endsWith('claudeusercontent.com');
+    const msg = hosted
+      ? 'Blocked: this hosted preview does not allow requests to other websites (its security policy forbids it). Web Fetch works when you run the app from your own host (Netlify, GitHub Pages, localhost). Download the app files and open them there.'
+      : (e.message.includes('Failed to fetch') || e.message.includes('NetworkError')
+        ? 'CORS blocked or network error: this URL does not allow cross-origin requests. Try a public API that sends CORS headers.'
+        : e.message);
+    showAlert('wf-fetch-alert','danger', '⚠ ' + msg);
+    return;
+  }
+
+  const elapsed = Date.now() - t0;
+  wfSetProgress(60, 'Reading response…');
+
+  // Collect response headers
+  const headersObj = {};
+  resp.headers.forEach((v,k) => { headersObj[k] = v; });
+  const ct = (resp.headers.get('content-type') || '').toLowerCase();
+  wfMime = ct.split(';')[0].trim() || 'application/octet-stream';
+
+  // Read body
+  let blob;
+  try { blob = await resp.blob(); }
+  catch(e) { wfHideProgress(); showAlert('wf-fetch-alert','danger','Could not read response body: ' + e.message); return; }
+  wfRawBlob = blob;
+
+  wfSetProgress(85, 'Processing…');
+
+  // Convert to text if text-ish
+  const isText = wfMime.startsWith('text/') || wfMime.includes('json') ||
+                 wfMime.includes('xml') || wfMime.includes('javascript') || wfMime.includes('svg');
+  if (isText) {
+    wfRawText = await blob.text();
+  }
+
+  wfHideProgress();
+
+  // Render response section
+  document.getElementById('wf-response-section').style.display = '';
+  _wfRenderMeta(resp, elapsed, blob.size);
+  _wfRenderHeaders(headersObj);
+  _wfRenderContent(resp.status);
+  _wfAddHistory(url, resp.status, wfMime, blob.size);
+}
+
+// ── Render metadata row ───────────────────────────────────────────
+function _wfRenderMeta(resp, elapsed, size) {
+  const sc = resp.status;
+  const cls = sc < 300 ? 'wf-status-ok' : sc < 400 ? 'wf-status-warn' : 'wf-status-err';
+  document.getElementById('wf-resp-meta').innerHTML =
+    '<span class="badge ' + (sc < 300 ? 'badge-success' : sc < 400 ? 'badge-warning' : 'badge-danger') + '">' +
+      '<span class="' + cls + '">' + sc + '</span> ' + esc(resp.statusText) +
+    '</span>' +
+    '<span class="badge badge-neutral">' + esc(wfMime) + '</span>' +
+    '<span class="badge badge-neutral">' + formatSize(size) + '</span>' +
+    '<span class="badge badge-neutral">' + elapsed + ' ms</span>' +
+    '<span class="badge badge-info" title="' + esc(wfUrl) + '">' + esc(wfUrl.substring(0,60)) + (wfUrl.length > 60 ? '…' : '') + '</span>';
+}
+
+// ── Render headers ────────────────────────────────────────────────
+function _wfRenderHeaders(headersObj) {
+  const show = document.getElementById('wf-include-headers').checked;
+  const wrap = document.getElementById('wf-resp-headers-wrap');
+  if (show) {
+    wrap.style.display = '';
+    document.getElementById('wf-resp-headers').textContent =
+      Object.entries(headersObj).map(([k,v]) => k + ': ' + v).join('\n');
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+// ── Render content based on MIME ─────────────────────────────────
+function _wfRenderContent(status) {
+  const preview = document.getElementById('wf-preview');
+  const viewTabs = document.getElementById('wf-view-tabs');
+  const actions  = document.getElementById('wf-output-actions');
+
+  // Build view tabs
+  const views = [];
+  if (wfMime.includes('json')) views.push('JSON','Raw','Base64');
+  else if (wfMime.startsWith('text/html')) views.push('Links','Raw','Base64');
+  else if (wfMime.startsWith('text/')) views.push('Text','Raw','Base64');
+  else if (wfMime.startsWith('image/')) views.push('Image','Base64');
+  else views.push('Raw','Base64');
+
+  viewTabs.innerHTML = views.map((v,i) =>
+    '<button class="wf-view-tab' + (i===0?' active':'') + '" onclick="wfSwitchView(\'' + v + '\',this)">' + v + '</button>'
+  ).join('');
+
+  _wfShowView(views[0]);
+  actions.style.display = 'flex';
+
+  // Extract assets from HTML
+  if (wfMime.startsWith('text/html')) _wfExtractAssets();
+  else document.getElementById('wf-assets-section').style.display = 'none';
+}
+
+function wfSwitchView(view, btn) {
+  document.querySelectorAll('.wf-view-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  _wfShowView(view);
+}
+
+function _wfShowView(view) {
+  const preview = document.getElementById('wf-preview');
+  if (view === 'JSON') {
+    try {
+      const obj = JSON.parse(wfRawText);
+      const pretty = document.getElementById('wf-pretty-json').checked;
+      preview.innerHTML = '<div class="output-box" style="max-height:420px;font-size:12px;white-space:pre-wrap;word-break:break-word">' +
+        (pretty ? _wfColorJson(JSON.stringify(obj, null, 2)) : esc(JSON.stringify(obj))) + '</div>';
+    } catch {
+      preview.innerHTML = '<div class="alert alert-warning" style="margin:0">Not valid JSON — showing raw.</div>' +
+        '<div class="output-box" style="max-height:400px;font-size:12px;white-space:pre-wrap">' + esc(wfRawText.substring(0,20000)) + '</div>';
+    }
+  } else if (view === 'Raw' || view === 'Text') {
+    const txt = wfRawText || '[Binary data — switch to Base64 view]';
+    preview.innerHTML = '<div class="output-box" style="max-height:400px;font-size:12px;white-space:pre-wrap;word-break:break-word">' +
+      esc(txt.substring(0, 30000)) + (txt.length > 30000 ? '\n…[truncated]' : '') + '</div>';
+  } else if (view === 'Base64') {
+    if (wfRawBlob) {
+      const r = new FileReader();
+      r.onload = () => {
+        preview.innerHTML = '<div class="output-box" style="max-height:300px;font-size:11px;word-break:break-all">' +
+          esc(r.result.substring(0,5000)) + (r.result.length > 5000 ? '\n…[use → Base64 Encode for full output]' : '') + '</div>';
+      };
+      r.readAsDataURL(wfRawBlob);
+    }
+  } else if (view === 'Image') {
+    if (wfRawBlob && wfMime.startsWith('image/')) {
+      const url = URL.createObjectURL(wfRawBlob);
+      preview.innerHTML = '<div class="preview-wrap"><img src="' + url + '" style="max-height:320px" alt="fetched image"></div>';
+    }
+  } else if (view === 'Links') {
+    _wfShowLinks(preview);
+  }
+}
+
+// ── JSON syntax colouring ─────────────────────────────────────────
+function _wfColorJson(str) {
+  return esc(str).replace(
+    /(&quot;[^&]*&quot;)\s*:/g, '<span class="wf-json-key">$1</span>:'
+  ).replace(
+    /:\s*(&quot;[^&]*&quot;)/g, ': <span class="wf-json-str">$1</span>'
+  ).replace(
+    /:\s*(-?\d+\.?\d*)/g, ': <span class="wf-json-num">$1</span>'
+  ).replace(
+    /:\s*(true|false)/g, ': <span class="wf-json-bool">$1</span>'
+  ).replace(
+    /:\s*(null)/g, ': <span class="wf-json-null">$1</span>'
+  );
+}
+
+// ── Extract links/images from HTML ────────────────────────────────
+function _wfExtractAssets() {
+  if (!wfRawText) return;
+  const parser  = new DOMParser();
+  const doc     = parser.parseFromString(wfRawText, 'text/html');
+  const base    = wfUrl;
+  const resolve = href => { try { return new URL(href, base).href; } catch { return href; } };
+
+  const links  = [...doc.querySelectorAll('a[href]')].map(a => ({ type:'link',  val: resolve(a.getAttribute('href')), label: (a.textContent.trim()||a.getAttribute('href')).substring(0,60) }));
+  const imgs   = [...doc.querySelectorAll('img[src]')].map(i => ({ type:'image', val: resolve(i.getAttribute('src')),  label: (i.getAttribute('alt')||'image').substring(0,40) }));
+  const scripts= [...doc.querySelectorAll('script[src]')].map(s => ({ type:'script',val: resolve(s.getAttribute('src')), label: s.getAttribute('src').split('/').pop().substring(0,50) }));
+  const css    = [...doc.querySelectorAll('link[rel="stylesheet"]')].map(l => ({ type:'css',  val: resolve(l.getAttribute('href')), label: l.getAttribute('href').split('/').pop().substring(0,50) }));
+  const title  = doc.querySelector('title') ? doc.querySelector('title').textContent : '';
+  const desc   = doc.querySelector('meta[name="description"]') ? doc.querySelector('meta[name="description"]').content : '';
+
+  const all = [...links.slice(0,20), ...imgs.slice(0,10), ...scripts.slice(0,10), ...css.slice(0,10)];
+  const sec = document.getElementById('wf-assets-section');
+  if (!all.length && !title) { sec.style.display = 'none'; return; }
+
+  sec.style.display = '';
+  document.getElementById('wf-asset-count').textContent = all.length + ' items';
+
+  const grid = document.getElementById('wf-assets-grid');
+  const typeIcon = { link:'🔗', image:'🖼', script:'📜', css:'🎨' };
+
+  // Page info card
+  let cards = '';
+  if (title) {
+    cards += '<div class="wf-asset-card" style="grid-column:1/-1">' +
+      '<div class="wf-asset-card-label">Page title</div>' +
+      '<div class="wf-asset-card-val">' + esc(title) + '</div>' +
+      (desc ? '<div class="wf-asset-card-label">Description</div><div class="wf-asset-card-val">' + esc(desc) + '</div>' : '') +
+      '</div>';
+  }
+  cards += all.map(a =>
+    '<div class="wf-asset-card">' +
+    '<div class="wf-asset-card-label">' + (typeIcon[a.type]||'📄') + ' ' + a.type.toUpperCase() + '</div>' +
+    '<div class="wf-asset-card-val" title="' + esc(a.val) + '">' + esc(a.label) + '</div>' +
+    '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
+    '<button class="btn btn-sm" style="font-size:10px;padding:3px 7px" onclick="wfFetchAsset(\'' + esc(a.val).replace(/'/g,"\\'") + '\')">Fetch</button>' +
+    '<button class="btn btn-sm" style="font-size:10px;padding:3px 7px" onclick="navigator.clipboard.writeText(\'' + esc(a.val).replace(/'/g,"\\'") + '\').then(()=>flashCopy())">Copy URL</button>' +
+    '</div></div>'
+  ).join('');
+
+  grid.innerHTML = cards;
+}
+
+function _wfShowLinks(preview) {
+  if (!wfRawText) { preview.innerHTML = '<div class="output-box"><span class="output-placeholder">No HTML content</span></div>'; return; }
+  const parser = new DOMParser();
+  const doc    = parser.parseFromString(wfRawText, 'text/html');
+  const links  = [...doc.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(Boolean);
+  if (!links.length) { preview.innerHTML = '<div class="output-box"><span class="output-placeholder">No links found</span></div>'; return; }
+  preview.innerHTML = '<div class="output-box" style="max-height:380px;font-size:12px;line-height:1.9">' +
+    links.slice(0,200).map(l => esc(l)).join('\n') + '</div>';
+}
+
+function wfFetchAsset(url) {
+  document.getElementById('wf-url').value = url;
+  wfFetch();
+}
+
+// ── Output pipe actions ───────────────────────────────────────────
+function wfSendToEncode() {
+  if (!wfRawBlob) return;
+  const r = new FileReader();
+  r.onload = () => {
+    currentOutput = r.result;
+    document.getElementById('output-box').textContent = r.result.substring(0,200) + '…';
+    document.getElementById('output-meta').innerHTML =
+      '<span class="badge badge-success">✓ From Web Fetch</span>' +
+      '<span class="badge badge-neutral">' + esc(wfMime) + '</span>';
+    document.getElementById('output-actions').style.display = 'flex';
+    document.querySelector('.tab[data-tab="encode"]').click();
+  };
+  r.readAsDataURL(wfRawBlob);
+}
+
+function wfSendToBinary() {
+  if (!wfRawBlob) return;
+  const r = new FileReader();
+  r.onload = () => {
+    binRawBytes = new Uint8Array(r.result);
+    document.querySelector('.tab[data-tab="binary"]').click();
+    document.getElementById('bsub-encode').click();
+    _buildFull(binRawBytes, wfMime, binRawBytes.length);
+    showAlert('bin-encode-alert','success','Loaded from Web Fetch (' + formatSize(binRawBytes.length) + ')');
+  };
+  r.readAsArrayBuffer(wfRawBlob);
+}
+
+function wfSendToEncrypt() {
+  const data = wfRawText || ('[Binary blob: ' + wfMime + ', ' + formatSize(wfRawBlob ? wfRawBlob.size : 0) + ']');
+  openEncryptModal(data, 'Web Fetch: ' + wfUrl.substring(0,60));
+}
+
+function wfDownloadRaw() {
+  if (!wfRawBlob) return;
+  const ext = mimeToExt(wfMime) || 'bin';
+  const fname = (wfUrl.split('/').pop().split('?')[0] || 'fetched') + (wfUrl.includes('.') ? '' : '.' + ext);
+  triggerDownload(URL.createObjectURL(wfRawBlob), fname);
+}
+
+function wfCopyRaw() {
+  const txt = wfRawText || '';
+  if (!txt) { showAlert('wf-fetch-alert','warning','No text content to copy — use Download for binary.'); return; }
+  navigator.clipboard.writeText(txt).then(() => flashCopy());
+}
+
+// ── Progress helpers ──────────────────────────────────────────────
+function wfShowProgress(label) {
+  document.getElementById('wf-progress').style.display = '';
+  document.getElementById('wf-progress-label').textContent = label;
+  document.getElementById('wf-progress-fill').style.width = '5%';
+}
+function wfSetProgress(pct, label) {
+  document.getElementById('wf-progress-fill').style.width = pct + '%';
+  if (label) document.getElementById('wf-progress-label').textContent = label;
+}
+function wfHideProgress() { document.getElementById('wf-progress').style.display = 'none'; }
+
+// ── History ───────────────────────────────────────────────────────
+function _wfAddHistory(url, status, mime, size) {
+  wfHistory = [{ url, status, mime, size, ts: Date.now() },
+    ...wfHistory.filter(h => h.url !== url)].slice(0, 30);
+  _wfRenderHistory();
+}
+
+function _wfRenderHistory() {
+  const sec = document.getElementById('wf-history-section');
+  const list = document.getElementById('wf-history-list');
+  if (!wfHistory.length) { sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  const cls = s => s < 300 ? 'wf-status-ok' : s < 400 ? 'wf-status-warn' : 'wf-status-err';
+  list.innerHTML = wfHistory.map((h,i) =>
+    '<div class="wf-hist-row" onclick="wfLoadHistory(' + i + ')">' +
+    '<span class="' + cls(h.status) + '" style="font-weight:600;min-width:32px">' + h.status + '</span>' +
+    '<span style="font-family:var(--mono);font-size:11px;color:var(--text2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(h.url) + '</span>' +
+    '<span class="badge badge-neutral" style="flex-shrink:0">' + formatSize(h.size) + '</span>' +
+    '<span style="font-size:11px;color:var(--text3);flex-shrink:0">' + timeAgo(h.ts) + '</span>' +
+    '</div>'
+  ).join('');
+}
+
+function wfLoadHistory(i) {
+  const h = wfHistory[i];
+  if (!h) return;
+  document.getElementById('wf-url').value = h.url;
+  wfFetch();
+}
+
+function wfClearHistory() {
+  wfHistory = [];
+  document.getElementById('wf-history-section').style.display = 'none';
+}
 
 // Service worker registration
 if ('serviceWorker' in navigator) {
