@@ -2,7 +2,7 @@
   "name": "Base64 Studio",
   "short_name": "B64 Studio",
   "description": "Encode and decode text, images, audio, and video to Base64 — 100% client-side.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0f0f11",
@@ -24,7 +24,7 @@
   ],
   "screenshots": [],
   "share_target": {
-    "action": "/",
+    "action": "./",
     "method": "GET",
     "params": {
       "text": "text"
